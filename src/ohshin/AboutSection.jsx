@@ -31,7 +31,6 @@ const BookCover = ({ book }) => {
 }
 
 
-
 const bookGradients = [
   'bg-[radial-gradient(circle_at_18%_12%,rgba(255,228,160,0.24),transparent_30%),linear-gradient(135deg,rgba(184,106,25,0.42),rgba(211,23,10,0.14)_45%,rgba(255,255,255,0.06))] ring-orange-200/20',
   'bg-[radial-gradient(circle_at_18%_14%,rgba(140,170,255,0.18),transparent_30%),linear-gradient(135deg,rgba(0,40,85,0.46),rgba(255,255,255,0.07)_50%,rgba(211,23,10,0.14))] ring-blue-100/18',
@@ -83,7 +82,7 @@ const AboutSection = () => {
             <div className="pt-12 sm:pt-16 lg:pt-20">
               <h2
                 data-text="about"
-                className="glitch-hover motion-safe:animate-work-reveal font-doto text-[clamp(4.2rem,21vw,19rem)] font-black uppercase leading-[0.72] tracking-normal [animation-delay:90ms] sm:text-[clamp(5.8rem,21vw,19rem)]"
+                className="select-none glitch-hover motion-safe:animate-work-reveal font-doto text-[clamp(4.2rem,21vw,19rem)] font-black uppercase leading-[0.72] tracking-normal [animation-delay:90ms] sm:text-[clamp(5.8rem,21vw,19rem)]"
                 style={{ color: 'var(--c-text)' }}
               >
                 about

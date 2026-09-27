@@ -64,7 +64,6 @@ const NotFound = () => (
     </a>
   </div>
 )
-
 const AppInner = () => {
   const [page, setPage] = useState(getPath)
   const [pageKey, setPageKey] = useState(0)

@@ -51,7 +51,7 @@ const WorkHero = () => {
           </p>
           <h1
             data-text="work"
-            className="glitch-hover mt-5 motion-safe:animate-work-reveal font-doto text-[clamp(4.2rem,21vw,19rem)] font-black uppercase leading-[0.72] tracking-normal [animation-delay:90ms] sm:text-[clamp(5.8rem,21vw,19rem)]"
+            className="select-none glitch-hover mt-5 motion-safe:animate-work-reveal font-doto text-[clamp(4.2rem,21vw,19rem)] font-black uppercase leading-[0.72] tracking-normal [animation-delay:90ms] sm:text-[clamp(5.8rem,21vw,19rem)]"
             style={{ color: 'var(--c-text)' }}
           >
             work
