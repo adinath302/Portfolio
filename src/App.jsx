@@ -40,9 +40,15 @@ class ErrorBoundary extends Component {
   }
 }
 
-// Where the site is actually served from. With base './' this is the deploy
-// directory (e.g. /Portfolio/ on GitHub Pages), never the repo root guess.
-const basePath = () => new URL(document.baseURI).pathname.replace(/\/+$/, '')
+// Where the site is actually served from, taken from this bundle's own URL so it
+// never depends on the current route. pushState makes the document its own base,
+// so reading document.baseURI later would treat the active route as the base.
+// In production the bundle lives at <base>/assets/*.js; in dev it is /src/*.jsx.
+const basePath = () => {
+  const dir = new URL('.', import.meta.url).pathname
+  const match = dir.match(/^(.*?)\/assets\/$/)
+  return match ? match[1] : ''
+}
 
 // 404.html redirects deep links to /<dir>/?/<route>; unwrap that here.
 const redirectedSegments = () => {
