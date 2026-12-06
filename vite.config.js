@@ -24,6 +24,12 @@ export default defineConfig({
     },
   },
 
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: './src/test/setup.js',
+  },
+
   build: {
     target: 'esnext',
     minify: 'terser',

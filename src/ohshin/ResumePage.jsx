@@ -77,7 +77,7 @@ const ResumePage = ({ navigate }) => {
 
         <Section title="focus">
           <p className="resume-muted font-mono text-[0.8rem] leading-6">
-            {resume.focus.join(' · ')}
+            {(resume.focus || []).join(' · ')}
           </p>
         </Section>
 
