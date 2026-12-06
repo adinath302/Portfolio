@@ -1,16 +1,17 @@
-import React, { useRef, useCallback, useEffect } from 'react'
+import React, { useRef, useCallback, useEffect, useState } from 'react'
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const isSmallScreen = () =>
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
 
 const Tilt = ({ children, className, max = 7 }) => {
   const ref = useRef(null)
   const raf = useRef(null)
-  const reduced = useRef(
-    typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ).current
-  const isMobile = useRef(
-    typeof window !== 'undefined' &&
-      window.matchMedia('(max-width: 640px)').matches
-  ).current
+  const [reduced] = useState(prefersReducedMotion)
+  const [isMobile] = useState(isSmallScreen)
 
   const applyTilt = useCallback(
     (clientX, clientY) => {

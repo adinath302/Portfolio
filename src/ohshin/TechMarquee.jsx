@@ -106,7 +106,7 @@ const ICONS = {
 }
 
 const chipBase =
-  'chip-hover flex h-10 items-center gap-2 rounded-full border px-3 font-mono text-[0.58rem] uppercase tracking-[0.16em] sm:h-11 sm:px-4 sm:text-[0.62rem]'
+  'chip-hover flex h-10 items-center gap-2 rounded-full border px-3 font-mono text-[0.6rem] uppercase tracking-[0.14em] sm:h-11 sm:px-4 sm:text-[0.64rem]'
 
 const TechMarquee = () => {
   const items = [...techStack, ...techStack]
@@ -125,28 +125,19 @@ const TechMarquee = () => {
     <div className="py-4 lg:py-6">
       <div
         ref={wrapRef}
-        className="group/stack relative isolate overflow-hidden rounded-[2rem] p-5 backdrop-blur-2xl motion-safe:animate-glass-breathe sm:p-6"
-        style={{
-          background: 'var(--c-surface)',
-          boxShadow: 'var(--shadow-glass)',
-          border: '1px solid var(--c-border)',
-        }}
+        className="group/stack panel-flat relative isolate overflow-hidden rounded-[2rem] p-5 sm:p-6"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 opacity-45"
-          style={{
-            background: 'radial-gradient(circle_at_16%_14%,var(--c-overlay),transparent_28%),radial-gradient(circle_at_86%_60%,var(--c-accent-glow),transparent_36%)',
-          }}
-        />
         <div className="grid gap-4 lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-center">
           <div>
-            <p className="font-mono text-[0.56rem] uppercase tracking-[0.22em] sm:text-[0.62rem]" style={{ color: 'var(--c-accent)' }}>
+            <p
+              className="font-mono text-[0.6rem] uppercase tracking-[0.22em]"
+              style={{ color: 'var(--c-accent)' }}
+            >
               stack overload
             </p>
             <h2
               data-text="tech stack"
-              className="glitch-hover mt-2 font-doto text-[2rem] font-black uppercase leading-none tracking-normal sm:text-[2.65rem]"
+              className="glitch-hover mt-2 select-none font-doto text-[1.75rem] font-black uppercase leading-none tracking-normal sm:text-[2.3rem]"
               style={{ color: 'var(--c-text)' }}
             >
               tech stack
@@ -159,7 +150,10 @@ const TechMarquee = () => {
               background: 'var(--c-overlay)',
             }}
           >
-            <div className="flex w-max transform-gpu gap-2 py-2 will-change-transform motion-reduce:animate-none group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused]" style={{ animation: visible ? 'marquee 30s linear infinite' : 'none' }}>
+            <div
+              className="flex w-max transform-gpu gap-2 py-2 will-change-transform motion-reduce:animate-none group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused]"
+              style={{ animation: visible ? 'marquee 30s linear infinite' : 'none' }}
+            >
               {items.map((tech, index) => {
                 const Icon = ICONS[tech.icon]
                 return (
@@ -167,7 +161,6 @@ const TechMarquee = () => {
                     key={`${tech.name}-${index}`}
                     className={`${chipBase}`}
                     style={{
-                      boxShadow: '0 10px 26px var(--c-shadow)',
                       ...(tech.accent
                         ? {
                             borderColor: 'var(--c-accent-soft)',

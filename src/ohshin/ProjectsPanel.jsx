@@ -1,126 +1,227 @@
-import React from 'react'
+import React, { useMemo, useState } from 'react'
 import Tilt from './Tilt'
-import { projects } from './data'
+import { ExternalLinkIcon, GithubIcon } from './icons'
+import { projectFilters, projects } from './data'
 
-const delays = ['160ms', '240ms', '320ms']
+const matchesFilter = (project, filter) => {
+  if (filter === 'featured') return project.featured
+  if (filter === 'archive') return !project.featured
+  return true
+}
 
-const GithubIcon = () => (
-  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-  </svg>
+const Chip = ({ active, onClick, children }) => (
+  <button
+    type="button"
+    aria-pressed={active}
+    onClick={onClick}
+    className="rounded-full border px-3 py-1.5 font-mono text-[0.6rem] uppercase tracking-[0.16em] transition-colors duration-150"
+    style={{
+      borderColor: active ? 'var(--c-accent)' : 'var(--c-border)',
+      background: active ? 'var(--c-accent-soft)' : 'transparent',
+      color: active ? 'var(--c-text)' : 'var(--c-text-muted)',
+    }}
+  >
+    {children}
+  </button>
 )
 
-const ExternalLinkIcon = () => (
-  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
-    <polyline points="15 3 21 3 21 9" />
-    <line x1="10" y1="14" x2="21" y2="3" />
-  </svg>
-)
+const ProjectsPanel = ({ navigate }) => {
+  const [filter, setFilter] = useState('all')
 
-const ProjectsPanel = () => {
+  const counts = useMemo(
+    () => ({
+      all: projects.length,
+      featured: projects.filter((project) => project.featured).length,
+      archive: projects.filter((project) => !project.featured).length,
+    }),
+    [],
+  )
+
+  const visible = useMemo(
+    () => projects.filter((project) => matchesFilter(project, filter)),
+    [filter],
+  )
+
+  const open = (to) => (event) => {
+    event.preventDefault()
+    navigate(to)
+  }
+
   return (
-    <section className="motion-safe:animate-work-reveal min-w-0 [animation-delay:280ms]">
-      <section
-        className="relative isolate overflow-hidden rounded-[2rem] p-5 backdrop-blur-2xl motion-safe:animate-glass-breathe sm:p-6"
-        style={{
-          background: 'var(--c-surface-strong)',
-          boxShadow: 'var(--shadow-glass)',
-          border: '1px solid var(--c-border)',
-        }}
-      >
-        {/* subtle accent stripe at top */}
+    <section className="min-w-0">
+      <section className="panel-flat relative isolate overflow-hidden rounded-[2rem] p-5 sm:p-6">
         <div
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-[3px]"
           style={{ background: 'linear-gradient(90deg, var(--c-accent), transparent 80%)' }}
         />
 
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <h2
             data-text="projects"
-            className="glitch-hover font-doto text-[1.9rem] font-black uppercase leading-none tracking-normal sm:text-[3.2rem]"
+            className="glitch-hover select-none font-doto text-[1.75rem] font-black uppercase leading-none tracking-normal sm:text-[2.6rem]"
             style={{ color: 'var(--c-text)' }}
           >
             projects
           </h2>
-          <p className="font-mono text-[0.58rem] uppercase tracking-[0.2em] sm:text-[0.62rem] sm:tracking-[0.28em]" style={{ color: 'var(--c-accent)' }}>
+          <p
+            className="font-mono text-[0.6rem] uppercase tracking-[0.2em] sm:tracking-[0.26em]"
+            style={{ color: 'var(--c-accent)' }}
+          >
             build log
           </p>
         </div>
 
-        <div className="mt-6 grid gap-3">
-          {projects.map((project, index) => (
-            <Tilt key={project.title}>
+        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+          {projectFilters.map((option) => (
+            <Chip
+              key={option.key}
+              active={filter === option.key}
+              onClick={() => setFilter(option.key)}
+            >
+              {option.label} <span style={{ color: 'var(--c-text-muted)' }}>{counts[option.key]}</span>
+            </Chip>
+          ))}
+        </div>
+
+        <div className="mt-5 grid gap-3">
+          {visible.map((project) => (
+            <Tilt key={project.slug}>
               <article
-                className="group relative grid gap-4 rounded-[1.35rem] px-5 py-5 ring-1 transition-all duration-300 motion-safe:animate-work-reveal sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:px-6"
+                className="group relative grid gap-4 overflow-hidden rounded-[1.35rem] p-4 ring-1 transition-colors duration-300 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-start sm:gap-5 sm:p-5"
                 style={{
-                  background: 'var(--c-surface)',
-                  boxShadow: 'var(--shadow-card)',
+                  background: 'var(--c-surface-flat)',
                   borderColor: 'var(--c-border)',
-                  animationDelay: delays[index],
                 }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--c-accent)'
-                  e.currentTarget.style.boxShadow = 'var(--shadow-card-hover)'
+                onMouseEnter={(event) => {
+                  event.currentTarget.style.borderColor = 'var(--c-accent)'
                 }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--c-border)'
-                  e.currentTarget.style.boxShadow = 'var(--shadow-card)'
+                onMouseLeave={(event) => {
+                  event.currentTarget.style.borderColor = 'var(--c-border)'
                 }}
-              >
-              {/* index number */}
-              <div className="hidden pr-5 font-doto text-[1.6rem] font-black leading-none sm:block" style={{ color: 'var(--c-accent)' }}>
-                {String(index + 1).padStart(2, '0')}
-              </div>
-
-              <div className="min-w-0">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="font-doto text-[1.4rem] font-black leading-none sm:hidden" style={{ color: 'var(--c-accent)' }}>
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <h3
-                    className="min-w-0 break-words font-doto text-[1.22rem] font-black uppercase leading-none tracking-normal sm:text-[1.82rem]"
-                    style={{ color: 'var(--c-text)' }}
-                  >
-                    {project.title}
-                  </h3>
-                </div>
-                <p className="mt-3 max-w-[46ch] font-mono text-[0.74rem] leading-6 sm:text-[0.8rem]" style={{ color: 'var(--c-text-sec)' }}>
-                  {project.summary}
-                </p>
-              </div>
-
-              <div
-                className="flex h-full items-center gap-3 self-center justify-end sm:justify-start"
-                style={{ color: 'var(--c-text-sec)' }}
               >
                 <a
-                  aria-label={`${project.title} GitHub`}
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-full p-2 transition-all duration-200 hover:scale-110"
-                  style={{ background: 'var(--c-surface)' }}
+                  href={`/work/${project.slug}`}
+                  onClick={open(`/work/${project.slug}`)}
+                  aria-label={`${project.title} case study`}
+                  className="relative block overflow-hidden rounded-[0.9rem]"
+                  style={{ background: 'var(--c-overlay)' }}
                 >
-                  <GithubIcon />
-                </a>
-                {project.liveUrl && (
-                  <a
-                    aria-label={`${project.title} live site`}
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-full p-2 transition-all duration-200 hover:scale-110"
-                    style={{ background: 'var(--c-surface)' }}
+                  <img
+                    src={project.image}
+                    alt=""
+                    width="1392"
+                    height="752"
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                  <span
+                    className="absolute left-2 top-2 rounded-full px-2 py-0.5 font-doto text-[0.7rem] font-black leading-none"
+                    style={{ background: 'rgba(0,0,0,0.62)', color: 'var(--c-text)' }}
                   >
-                    <ExternalLinkIcon />
-                  </a>
-                )}
-              </div>
-            </article>
+                    {String(projects.indexOf(project) + 1).padStart(2, '0')}
+                  </span>
+                </a>
+
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.58rem] uppercase tracking-[0.18em]">
+                    <span style={{ color: 'var(--c-accent)' }}>{project.kind}</span>
+                    <span aria-hidden="true" style={{ color: 'var(--c-text-faint)' }}>
+                      /
+                    </span>
+                    <span style={{ color: 'var(--c-text-muted)' }}>{project.year}</span>
+                    <span aria-hidden="true" style={{ color: 'var(--c-text-faint)' }}>
+                      /
+                    </span>
+                    <span style={{ color: 'var(--c-text-muted)' }}>{project.status}</span>
+                  </div>
+
+                  <h3
+                    className="mt-2 break-words font-doto text-[1.2rem] font-black uppercase leading-none tracking-normal sm:text-[1.5rem]"
+                    style={{ color: 'var(--c-text)' }}
+                  >
+                    <a
+                      href={`/work/${project.slug}`}
+                      onClick={open(`/work/${project.slug}`)}
+                      className="transition-colors group-hover:text-[var(--c-accent)]"
+                    >
+                      {project.title}
+                    </a>
+                  </h3>
+
+                  <p
+                    className="mt-2.5 font-mono text-[0.74rem] leading-6 sm:text-[0.78rem]"
+                    style={{ color: 'var(--c-text-sec)' }}
+                  >
+                    {project.summary}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {project.stack.slice(0, 4).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full border px-2 py-0.5 font-mono text-[0.56rem] uppercase tracking-[0.12em]"
+                        style={{
+                          borderColor: 'var(--c-border)',
+                          color: 'var(--c-text-muted)',
+                        }}
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <a
+                      href={`/work/${project.slug}`}
+                      onClick={open(`/work/${project.slug}`)}
+                      className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.16em] transition-opacity hover:opacity-70"
+                      style={{ color: 'var(--c-text)' }}
+                    >
+                      case study →
+                    </a>
+                    <span
+                      aria-hidden="true"
+                      className="h-3 w-px"
+                      style={{ background: 'var(--c-border)' }}
+                    />
+                    {project.liveUrl && (
+                      <a
+                        aria-label={`${project.title} live site`}
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-full p-1.5 transition-transform duration-200 hover:-translate-y-0.5"
+                        style={{ color: 'var(--c-text-sec)' }}
+                      >
+                        <ExternalLinkIcon className="h-4 w-4" />
+                      </a>
+                    )}
+                    <a
+                      aria-label={`${project.title} source`}
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full p-1.5 transition-transform duration-200 hover:-translate-y-0.5"
+                      style={{ color: 'var(--c-text-sec)' }}
+                    >
+                      <GithubIcon className="h-4 w-4" />
+                    </a>
+                  </div>
+                </div>
+              </article>
             </Tilt>
           ))}
+
+          {visible.length === 0 && (
+            <p
+              className="py-8 text-center font-mono text-[0.78rem]"
+              style={{ color: 'var(--c-text-muted)' }}
+            >
+              nothing in this filter yet.
+            </p>
+          )}
         </div>
       </section>
     </section>

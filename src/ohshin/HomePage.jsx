@@ -2,10 +2,10 @@ import React from 'react'
 import Hero from './Hero'
 import AboutSection from './AboutSection'
 
-const HomePage = () => {
+const HomePage = ({ navigate }) => {
   return (
     <div className="snap-container">
-      <Hero />
+      <Hero navigate={navigate} />
       <AboutSection />
     </div>
   )

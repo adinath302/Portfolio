@@ -1,8 +1,11 @@
-import React, { useCallback, useEffect, useState, useRef, Component } from 'react'
-import { ThemeProvider } from './ThemeContext'
+import React, { useCallback, useEffect, useRef, useState, Component } from 'react'
 import SiteNav from './ohshin/SiteNav'
 import HomePage from './ohshin/HomePage'
 import WorkPage from './ohshin/WorkPage'
+import NotesPage, { NotePage } from './ohshin/NotesPage'
+import ResumePage from './ohshin/ResumePage'
+import CommandPalette from './ohshin/CommandPalette'
+import { notes, projects } from './ohshin/data'
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -15,13 +18,18 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen flex-col items-center justify-center p-8 text-center font-mono" style={{ background: 'var(--c-bg)', color: 'var(--c-text)' }}>
+        <div
+          className="flex min-h-screen flex-col items-center justify-center p-8 text-center font-mono"
+          style={{ background: 'var(--c-bg)', color: 'var(--c-text)' }}
+        >
           <h1 className="font-doto text-3xl font-black uppercase">Something went wrong</h1>
-          <p className="mt-4" style={{ color: 'var(--c-text-sec)' }}>Try refreshing the page.</p>
+          <p className="mt-4" style={{ color: 'var(--c-text-sec)' }}>
+            Try refreshing the page.
+          </p>
           <button
             onClick={() => window.location.reload()}
             className="mt-6 rounded-full px-6 py-2 text-sm uppercase tracking-widest ring-1 transition-colors"
-            style={{ background: 'var(--c-surface)', color: 'var(--c-text)', ringColor: 'var(--c-border)' }}
+            style={{ background: 'var(--c-surface)', color: 'var(--c-text)' }}
           >
             Reload
           </button>
@@ -32,64 +40,172 @@ class ErrorBoundary extends Component {
   }
 }
 
-const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '')
+// Where the site is actually served from. With base './' this is the deploy
+// directory (e.g. /Portfolio/ on GitHub Pages), never the repo root guess.
+const basePath = () => new URL(document.baseURI).pathname.replace(/\/+$/, '')
 
-const getPath = () => {
-  const raw = window.location.pathname.replace(/\/+$/, '')
-  const segments = raw.split('/').filter(Boolean)
-  const last = segments[segments.length - 1] || ''
-  if (last === 'work') return 'work'
-
-  // 404.html redirect puts path in query: ?/work
-  const qs = window.location.search
-  if (qs.includes('/work')) return 'work'
-  if (qs && qs !== '?') return 'home'
-
-  // On GitHub Pages the repo name is always the first segment (e.g. /Portfolio),
-  // so any URL with 0 or 1 segments is the home page.
-  if (segments.length <= 1) return 'home'
-  return '404'
+// 404.html redirects deep links to /<dir>/?/<route>; unwrap that here.
+const redirectedSegments = () => {
+  const search = window.location.search
+  if (!search.startsWith('?')) return null
+  const raw = search.slice(1).replace(/^\//, '').replace(/~and~/g, '/')
+  const segments = raw.split('/').filter(Boolean).map(decodeURIComponent)
+  return segments.length ? segments : null
 }
 
-const NotFound = () => (
-  <div className="flex min-h-screen flex-col items-center justify-center p-8 text-center font-mono" style={{ background: 'var(--c-bg)', color: 'var(--c-text)' }}>
-    <h1 className="font-doto text-6xl font-black uppercase" style={{ color: 'var(--c-text-faint)' }}>404</h1>
-    <p className="mt-4" style={{ color: 'var(--c-text-sec)' }}>Page not found.</p>
+const getRoute = () => {
+  const root = basePath()
+  let segments = redirectedSegments()
+
+  if (!segments) {
+    let pathname = window.location.pathname
+    if (root && pathname.startsWith(root)) pathname = pathname.slice(root.length)
+    segments = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+  }
+
+  const [first, second] = segments
+  if (!first) return { name: 'home' }
+  if (first === 'work') return second ? { name: 'project', slug: second } : { name: 'work' }
+  if (first === 'notes') return second ? { name: 'note', slug: second } : { name: 'notes' }
+  if (first === 'resume') return { name: 'resume' }
+  return { name: '404' }
+}
+
+const projectTitle = (slug) =>
+  projects.find((project) => project.slug === slug)?.title ?? 'Project'
+
+const noteTitle = (slug) =>
+  notes.find((note) => note.slug === slug)?.title ?? 'Note'
+
+const titleFor = (route) => {
+  switch (route.name) {
+    case 'work':
+      return 'Work — Adinath Gaware'
+    case 'project':
+      return `${projectTitle(route.slug)} — Adinath Gaware`
+    case 'notes':
+      return 'Notes — Adinath Gaware'
+    case 'note':
+      return `${noteTitle(route.slug)} — Adinath Gaware`
+    case 'resume':
+      return 'Resume — Adinath Gaware'
+    case '404':
+      return 'Page not found — Adinath Gaware'
+    default:
+      return 'Adinath Gaware — Engineer · Designer · Shipper'
+  }
+}
+
+const labelFor = (route) => {
+  switch (route.name) {
+    case 'work':
+      return 'Work page'
+    case 'project':
+      return `${projectTitle(route.slug)} case study`
+    case 'notes':
+      return 'Notes'
+    case 'note':
+      return `Note: ${noteTitle(route.slug)}`
+    case 'resume':
+      return 'Resume'
+    case '404':
+      return 'Page not found'
+    default:
+      return 'Home page'
+  }
+}
+
+const NotFound = ({ navigate }) => (
+  <div
+    className="flex min-h-screen flex-col items-center justify-center p-8 text-center font-mono"
+    style={{ background: 'var(--c-bg)', color: 'var(--c-text)' }}
+  >
+    <h1
+      className="font-doto text-6xl font-black uppercase"
+      style={{ color: 'var(--c-text-faint)' }}
+    >
+      404
+    </h1>
+    <p className="mt-4" style={{ color: 'var(--c-text-sec)' }}>
+      Page not found.
+    </p>
     <a
-      href={import.meta.env.BASE_URL}
+      href="/"
+      onClick={(event) => {
+        event.preventDefault()
+        navigate('/')
+      }}
       className="mt-6 rounded-full px-6 py-2 text-sm uppercase tracking-widest ring-1 transition-colors"
-      style={{ background: 'var(--c-surface)', color: 'var(--c-text)', ringColor: 'var(--c-border)' }}
+      style={{ background: 'var(--c-surface)', color: 'var(--c-text)' }}
     >
       Go home
     </a>
   </div>
 )
+
 const AppInner = () => {
-  const [page, setPage] = useState(getPath)
+  const [route, setRoute] = useState(getRoute)
   const [pageKey, setPageKey] = useState(0)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const mainRef = useRef(null)
+  const cleanedUrl = useRef(false)
 
   useEffect(() => {
     const onPop = () => {
-      setPage(getPath())
-      setPageKey((k) => k + 1)
+      setRoute(getRoute())
+      setPageKey((key) => key + 1)
       window.scrollTo(0, 0)
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
+  // Replace the ?/notes/slug redirect with a real path once we have routed.
   useEffect(() => {
-    if (mainRef.current) {
-      mainRef.current.focus({ preventScroll: true })
+    if (cleanedUrl.current || !redirectedSegments()) return
+    cleanedUrl.current = true
+    const root = basePath()
+    // route names do not match URL segments, so map them explicitly
+    const segment =
+      route.name === 'project'
+        ? `work/${route.slug}`
+        : route.name === 'note'
+          ? `notes/${route.slug}`
+          : route.name === 'work'
+            ? 'work'
+            : route.name === 'notes'
+              ? 'notes'
+              : route.name === 'resume'
+                ? 'resume'
+                : ''
+    window.history.replaceState({}, '', segment ? `${root}/${segment}` : `${root}/`)
+  }, [route])
+
+  useEffect(() => {
+    document.title = titleFor(route)
+  }, [route])
+
+  useEffect(() => {
+    mainRef.current?.focus({ preventScroll: true })
+  }, [pageKey])
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen((open) => !open)
+      }
     }
-  }, [page])
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const navigate = useCallback((to) => {
-    const href = to.startsWith('/') ? `${BASE}${to}` : `${BASE}/${to}`
-    window.history.pushState({}, '', href)
-    setPage(getPath())
-    setPageKey((k) => k + 1)
+    const root = basePath()
+    const href = to === '/' ? `${root}/` : `${root}${to}`
+    window.history.pushState({}, '', href || '/')
+    setRoute(getRoute())
+    setPageKey((key) => key + 1)
     window.scrollTo(0, 0)
   }, [])
 
@@ -101,6 +217,9 @@ const AppInner = () => {
       >
         Skip to content
       </a>
+      <p className="sr-only" role="status" aria-live="polite">
+        {labelFor(route)}
+      </p>
       <main
         ref={mainRef}
         id="main-content"
@@ -110,21 +229,41 @@ const AppInner = () => {
       >
         <ErrorBoundary>
           <div key={pageKey} className="page-enter">
-            {page === '404' && <NotFound />}
-            {page === 'work' && <WorkPage />}
-            {page === 'home' && <HomePage />}
+            {route.name === '404' && <NotFound navigate={navigate} />}
+            {route.name === 'project' && (
+              <WorkPage slug={route.slug} navigate={navigate} />
+            )}
+            {route.name === 'work' && <WorkPage navigate={navigate} />}
+            {route.name === 'notes' && <NotesPage navigate={navigate} />}
+            {route.name === 'note' && (
+              <div className="mx-auto w-full max-w-[1460px] px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
+                <NotePage slug={route.slug} navigate={navigate} />
+              </div>
+            )}
+            {route.name === 'resume' && (
+              <div className="mx-auto w-full max-w-[1460px] px-4 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
+                <ResumePage navigate={navigate} />
+              </div>
+            )}
+            {route.name === 'home' && <HomePage navigate={navigate} />}
           </div>
         </ErrorBoundary>
-        <SiteNav page={page} navigate={navigate} />
+        <SiteNav
+          route={route}
+          navigate={navigate}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
       </main>
+      {paletteOpen && (
+        <CommandPalette
+          onClose={() => setPaletteOpen(false)}
+          navigate={navigate}
+        />
+      )}
     </>
   )
 }
 
-const App = () => (
-  <ThemeProvider>
-    <AppInner />
-  </ThemeProvider>
-)
+const App = () => <AppInner />
 
 export default App
